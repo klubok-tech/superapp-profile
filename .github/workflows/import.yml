@@ -1,0 +1,36 @@
+name: Import published prototype
+on:
+  push:
+    paths: ['.github/workflows/import.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download and validate public prototype
+        run: |
+          set -eu
+          test ! -e index.html
+          curl --fail --silent --show-error --max-time 60 https://profile-benefits-demo.energeticgecko32.chatgpt.site/ -o index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('index.html').read_text()
+          print(len(html), re.findall(r'<title>(.*?)</title>',html,re.I)[:1])
+          assert len(html)>20000 and re.search('выгод|альфа|профиль',html,re.I)
+          PY
+      - name: Save prototype
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Import published profile benefits prototype'
+          gh auth setup-git
+          git push origin HEAD:main
