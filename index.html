@@ -344,20 +344,36 @@ function move(dx=0){$('rail').classList.toggle('dragFree',page===0&&dx>0||own===
 let tier=1;
 const names=['One','Max','Ultra','Elite'];
 function selectPlan(next){chooseTier(+next)}
-function chooseTier(index){
+function chooseTier(index,nativeFeedback=false){
  const old=page===0?+max:tier;
+ if(!nativeFeedback)haptic();
  if(page===0)max=!!index;else tier=index;
  render(index>old);
  const b=$('tabs').children[index];
  if(b.dataset.locked)shakeLock(b);
 }
-function shakeLock(b,buzz=true){
- b.classList.add('pulse');
- if(buzz)haptic();
+function shakeLock(b){b.classList.add('pulse')}
+// A real native switch tap can provide the system tick on touch Safari.
+// Keep the visible, accessible tariff buttons as the source of state.
+function mountNativeTierFeedback(tabs,count,active){
+ if(typeof navigator.vibrate==='function'||!navigator.maxTouchPoints||!('switch' in document.createElement('input')))return;
+ const layer=document.createElement('div');
+ layer.setAttribute('aria-hidden','true');
+ layer.style.cssText='position:absolute;inset:.53333cqw;z-index:2;display:grid;grid-template-columns:repeat('+count+',minmax(0,1fr));pointer-events:none';
+ for(let i=0;i<count;i++){
+  const b=tabs.children[i];
+  if(i===active&&!b.dataset.locked){layer.append(document.createElement('span'));continue}
+  const input=document.createElement('input');
+  input.type='checkbox';input.setAttribute('switch','');input.tabIndex=-1;
+  input.style.cssText='opacity:0;width:100%;height:100%;min-width:0;margin:0;pointer-events:auto;clip-path:inset(0 round 999px);touch-action:manipulation';
+  input.onchange=()=>chooseTier(i,true);
+  layer.append(input);
+ }
+ tabs.append(layer);
 }
 function haptic(){
  try{
-  if(navigator.vibrate?.(12))return;
+  if(navigator.vibrate?.(18))return;
   const control=document.createElement('input');
   if(!('switch' in control))return;
   control.type='checkbox';control.setAttribute('switch','');control.tabIndex=-1;
@@ -448,11 +464,14 @@ if(page>=0)names.slice(0,count).forEach((name,i)=>{
  b.onclick=()=>{if(i!==active||locked)chooseTier(i)};
  tabs.append(b)
 });
+if(page>=0)mountNativeTierFeedback(tabs,count,active);
 $('content').getAnimations().forEach(a=>a.cancel());$('content').animate([{opacity:.15,transform:'translateY(5px)'},{opacity:1,transform:'none'}],310)}
 function go(i,swipe=false){
- if(swipe){if(i< -1||i>2||i===page){move();return}haptic()}
- const prev=page;page=Math.min(2,Math.max(-1,i));tier=1;render();
- if(page>=0&&page!==prev){const b=$('tabs').children[page?1:+max];if(b.dataset.locked)shakeLock(b,!swipe)}
+ if(swipe&&(i< -1||i>2||i===page)){move();return}
+ const prev=page,next=Math.min(2,Math.max(-1,i));
+ if(next!==prev)haptic();
+ page=next;tier=1;render();
+ if(page>=0&&page!==prev){const b=$('tabs').children[page?1:+max];if(b.dataset.locked)shakeLock(b)}
 }
 const el=$('carousel');el.onpointerdown=e=>{if(e.button!==0)return;el.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,performance.now()];$('rail').style.transition='none'};
 el.onpointermove=e=>{if(!drag)return;let dx=e.clientX-drag[0];if(Math.abs(dx)>Math.abs(e.clientY-drag[1]))move((page===-1&&dx>0||page===2&&dx<0)?dx*.18:dx)};
@@ -493,7 +512,7 @@ home.onclick=$('prefs').onclick=()=>toggleSheet(true);
 modes.forEach(([title,desc,color,target],i)=>{
  let b=document.createElement('button');
  b.innerHTML=(i===0?'<i aria-hidden="true" class="planArt freeArt"></i>':'<img class="planArt'+(i===4?' duck':i===3?' pearl':' heart')+'" alt="" src="'+planArt[i<=2?0:i-2]+'">')+'<span>'+title+'<small>'+desc+'</small></span>';
- b.onclick=()=>{own=i;max=i===2;dismissed=false;promoKey=null;mark();go(target);$('view').scrollTop=0;clearTimeout(closeTimer);closeTimer=setTimeout(()=>toggleSheet(false),220)};
+ b.onclick=()=>{if(own!==i&&page===target)haptic();own=i;max=i===2;dismissed=false;promoKey=null;mark();go(target);$('view').scrollTop=0;clearTimeout(closeTimer);closeTimer=setTimeout(()=>toggleSheet(false),220)};
  $('options').append(b)
 });mark();
 $('sell').onclick=()=>{ups=!ups;$('sell').setAttribute('aria-checked',ups);dismissed=false;render()};
@@ -501,7 +520,7 @@ $('veil').onclick=()=>toggleSheet(false);
 document.addEventListener('keydown',e=>{if(!sheet.inert&&e.key==='Escape')toggleSheet(false)});
 grip.onpointerdown=e=>{startY=e.clientY;grip.setPointerCapture(e.pointerId);panel.style.transition='none'};
 grip.onpointermove=e=>{if(startY!==null)panel.style.transform='translateY('+Math.max(0,e.clientY-startY)+'px)'};
-grip.onpointercancel=grip.onpointerup=e=>{panel.style.transition='';panel.style.transform='';if(startY!==null&&e.clientY-startY>60)toggleSheet(false);startY=null};
+grip.onpointercancel=grip.onpointerup=e=>{panel.style.transition='';panel.style.transform='';if(startY!==null&&e.clientY-startY>60){if(e.type==='pointerup')haptic();toggleSheet(false)}startY=null};
 
 for(const id of ['docs','security'])$(id).onclick=()=>info($(id).textContent.trim(),'Этот раздел пока недоступен в прототипе.');
 window.onresize=()=>move();render();
