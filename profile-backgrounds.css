@@ -134,3 +134,10 @@
 #app.p2 #view h1{color:#fffffff0;opacity:1;-webkit-text-fill-color:currentColor}
 #app #view h1{transition:margin-top .36s}
 @media(prefers-reduced-motion:reduce){#app #view h1{transition:none}}
+
+/* Connected tier check — supplied 9x7 icon.svg outline, existing state colors. */
+#app #tabs button[data-connected]::before{
+  content:"";display:inline-block;width:2.4cqw;height:1.8666667cqw;margin-right:1.0666667cqw;vertical-align:middle;background-color:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg%20width%3D%229%22%20height%3D%227%22%20viewBox%3D%220%200%209%207%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M8.74931%201.05953L3.09359%206.71751L0%203.62392L1.06066%202.56326L3.09359%204.59619L7.68979%200L8.74931%201.05953Z%22%20fill-rule%3D%22evenodd%22%20clip-rule%3D%22evenodd%22%20fill%3D%22%23000%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg%20width%3D%229%22%20height%3D%227%22%20viewBox%3D%220%200%209%207%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M8.74931%201.05953L3.09359%206.71751L0%203.62392L1.06066%202.56326L3.09359%204.59619L7.68979%200L8.74931%201.05953Z%22%20fill-rule%3D%22evenodd%22%20clip-rule%3D%22evenodd%22%20fill%3D%22%23000%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;
+}
