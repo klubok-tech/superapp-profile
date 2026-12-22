@@ -160,7 +160,7 @@
 
 /* Liquid-glass tier selector: common lens material, adapted to each theme.
    No geometry, labels, state colors or interaction timings are changed. */
-#app #tabs{
+#app:is(.p2,:not(.p2)) #tabs{
   --tier-glass-track:radial-gradient(ellipse at 16% 0%,#ffffffbf 0%,#ffffff00 64%),linear-gradient(165deg,#f3f5f6ad,#d9dde52b 72%,#ffffff85);
   --tier-glass-track-shadow:inset 0 1px 1px #ffffffef,inset 0 -1px 2px #313c5712,0 1px 4px #24304a0d;
   --tier-glass-lens:radial-gradient(ellipse at 18% 0%,#ffffffed 0%,#ffffff44 44%,#ffffff00 72%),radial-gradient(ellipse at 94% 100%,#e0e9fa8c 0%,#ffffff00 60%),linear-gradient(150deg,#ffffffb3,#ffffff65 53%,#ffffffb3);
@@ -182,14 +182,14 @@
   --tier-glass-pressed-shadow:0 4px 9px #0006,inset 1px 1px 2px #ffffff60,inset -1px -2px 3px #a5b7d92b;
   --tier-glass-lens-filter:blur(10px) saturate(165%) brightness(1.18);
 }
-#app #tabs::before{
+#app:is(.p2,:not(.p2)) #tabs::before{
   background:var(--tier-glass-lens);
   border:1px solid var(--tier-glass-rim);
   box-shadow:var(--tier-glass-lens-shadow);
   -webkit-backdrop-filter:var(--tier-glass-lens-filter);
   backdrop-filter:var(--tier-glass-lens-filter);
 }
-#app #tabs:active::before{box-shadow:var(--tier-glass-pressed-shadow)}
+#app:is(.p2,:not(.p2)) #tabs:active::before{box-shadow:var(--tier-glass-pressed-shadow)}
 @media(prefers-reduced-transparency:reduce){
-  #app #tabs,#app #tabs::before{-webkit-backdrop-filter:none;backdrop-filter:none}
+  #app:is(.p2,:not(.p2)) #tabs,#app:is(.p2,:not(.p2)) #tabs::before{-webkit-backdrop-filter:none;backdrop-filter:none}
 }
