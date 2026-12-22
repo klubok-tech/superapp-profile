@@ -128,3 +128,9 @@
 
 /* Tier switch to privilege cards: 16px at the 375px design width. The free list has no tier switch. */
 #app:not(.free) #content{margin-top:4.2666667cqw}
+
+/* Privileges title: exact light/dark palette, never interpolate through gray. */
+#app:not(.p2) #view h1{color:#212124;opacity:1;-webkit-text-fill-color:currentColor}
+#app.p2 #view h1{color:#fffffff0;opacity:1;-webkit-text-fill-color:currentColor}
+#app #view h1{transition:margin-top .36s}
+@media(prefers-reduced-motion:reduce){#app #view h1{transition:none}}
