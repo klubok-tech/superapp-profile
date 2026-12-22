@@ -1,5 +1,8 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Альфа-Выгода · Профиль</title>
 <style>
+@font-face{font-family:"Alfa Profile Local";font-weight:400;src:local("Alfa Interface Sans Full Regular"),local("AlfaInterfaceSansFull-Regular"),local("Alfa Interface Sans Full")}
+@font-face{font-family:"Alfa Profile Local";font-weight:500;src:local("Alfa Interface Sans Full Medium"),local("AlfaInterfaceSansFull-Medium")}
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;display:grid;place-items:center;height:100dvh;background:#101013;font:15px -apple-system,BlinkMacSystemFont,Arial,sans-serif}button{color:inherit;border:none;background:none;font:inherit;cursor:pointer;padding:0}#app{width:min(100vw,460px);height:100dvh;position:relative;overflow:hidden;container-type:inline-size;background:#222225;color:#202023;user-select:none}img{display:block;width:100%;pointer-events:none}#view{position:absolute;inset:0;border-radius:8cqw 8cqw 0 0;overflow:auto;overflow-anchor:none;scrollbar-width:none;overscroll-behavior:none;background:#fcfcfc;transition:background .45s,color .45s}#view::-webkit-scrollbar{display:none}
 @media(min-width:600px){#app{width:min(430px,42vh);height:min(96vh,985px);border-radius:36px;box-shadow:0 0 0 1px #555,0 30px 80px #0006}#view{top:12.8cqw}#app:before{content:"9:41";color:white;position:absolute;top:4cqw;left:7cqw;font-weight:600;font-size:4cqw}#app:after{content:"▮▮▮  ◉  ▰";position:absolute;top:4cqw;right:6cqw;color:white;font-size:3.6cqw}header{top:17cqw!important}}
 header{position:absolute;top:calc(4.3cqw + env(safe-area-inset-top));left:5.33%;right:5.33%;display:flex;justify-content:space-between;pointer-events:none;z-index:3}header button{pointer-events:auto;display:grid;place-items:center;width:10.66cqw;aspect-ratio:1;border-radius:50%;background:#ffffff30;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 2px white,0 2px 6px #0002}svg{width:6cqw;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -7,9 +10,9 @@ header{position:absolute;top:calc(4.3cqw + env(safe-area-inset-top));left:5.33%;
 #person{width:43.733%;margin:auto}.p2 #person{filter:drop-shadow(0 0 0 white);clip-path:inset(0 0 28%)}#name{display:none}.p2 #name{display:block;position:absolute;top:calc(32.3cqw + env(safe-area-inset-top));width:100%;text-align:center;font-weight:600;font-size:5.3cqw}
 #carousel{touch-action:pan-y;cursor:grab;overflow:clip;overflow-clip-margin:0;margin-top:0;padding:4.8cqw 0 6.13cqw;margin-bottom:-6.13cqw}
 #rail{display:flex;gap:2.666667cqw;transition:transform .42s cubic-bezier(.2,.8,.25,1);will-change:transform}
-.level{flex:none;display:flex;align-items:center;justify-content:space-between;width:76cqw;height:18.133333cqw;padding:2.666667cqw 3.733333cqw;gap:3.2cqw;border-radius:6.4cqw;background:#fff;box-shadow:0 .483cqw .966cqw #0000000a,0 .966cqw 4.83cqw #00000005;font-family:"Alfa Interface Sans Full","Alfa Interface Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#0404138c}
+.level{flex:none;display:flex;align-items:center;justify-content:space-between;width:76cqw;height:18.133333cqw;padding:2.666667cqw 3.733333cqw;gap:3.2cqw;border-radius:6.4cqw;background:#fff;box-shadow:0 .483cqw .966cqw #0000000a,0 .966cqw 4.83cqw #00000005;font-family:"Alfa Profile Local","Alfa Interface Sans Full","Alfa Interface Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#0404138c}
 .level>div{display:grid;gap:.533333cqw;white-space:nowrap}
-.level b{font-size:3.733333cqw;line-height:5.333333cqw;font-weight:500;letter-spacing:-.021333cqw;-webkit-text-stroke:.025em}
+.level b{font-size:3.733333cqw;line-height:5.333333cqw;font-weight:500;letter-spacing:-.021333cqw;font-synthesis:none}
 .level span{font-size:3.2cqw;line-height:4.266667cqw;letter-spacing:.053333cqw;color:#05081d61}
 .level img{width:12.8cqw;height:12.8cqw;object-fit:contain;opacity:.34}
 .level.active{color:#030306e0}
