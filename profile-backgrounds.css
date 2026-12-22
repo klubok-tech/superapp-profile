@@ -203,3 +203,39 @@
   overflow:hidden;
 }
 #app:not(.p2) #tabs:active{overflow:visible}
+
+/* Mobile Safari: keep the visible viewport filled and fade scrolling content
+   into the bottom safe area beneath the floating navigation. Desktop unchanged. */
+@media(max-width:599.98px){
+  html{background-color:#fcfcfc}
+  html:has(#app.p2){background-color:#151517}
+  body{
+    --mobile-bottom:#fcfcfc;
+    height:100vh;
+    height:100dvh;
+    background:linear-gradient(to bottom,#101013 0,#101013 env(safe-area-inset-top,0px),var(--mobile-bottom) env(safe-area-inset-top,0px),var(--mobile-bottom) 100%);
+  }
+  body:has(#app.p2){--mobile-bottom:#151517}
+  #app{
+    height:100vh;
+    height:100dvh;
+    --mobile-footer-gap:max(8px,calc(env(safe-area-inset-bottom,0px) - 12px));
+    --mobile-bottom-rgb:252 252 252;
+  }
+  #app.p2{--mobile-bottom-rgb:21 21 23}
+  #app > footer{bottom:var(--mobile-footer-gap)}
+  #app > footer::before{
+    content:"";
+    position:absolute;
+    inset:auto 0 calc(-1 * var(--mobile-footer-gap));
+    height:calc(21cqw + var(--mobile-footer-gap));
+    z-index:-1;
+    pointer-events:none;
+    background:linear-gradient(to bottom,
+      rgb(var(--mobile-bottom-rgb) / 0) 0%,
+      rgb(var(--mobile-bottom-rgb) / .16) 25%,
+      rgb(var(--mobile-bottom-rgb) / .64) 58%,
+      rgb(var(--mobile-bottom-rgb) / .95) 86%,
+      rgb(var(--mobile-bottom-rgb)) 100%);
+  }
+}
