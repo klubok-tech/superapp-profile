@@ -423,7 +423,7 @@
   function paintProfileEdge(offset) {
     if (offset <= 0) { profileViewport.classList.remove('pullTop'); return; }
     const theme = app.classList.contains('free') ? 'free' : app.classList.contains('p2') ? 'club' : app.classList.contains('p1') ? 'only' : 'alfa';
-    if (theme === 'only') profileViewport.style.setProperty('--profile-pull-distance', `${offset}px`);
+    if (theme !== 'free') profileViewport.style.setProperty('--profile-pull-distance', `${offset}px`);
     if (paintedTheme !== theme) {
       if (!pullBackgrounds.has(theme)) {
         // Use the existing hero artwork/gradient for the uncovered area,
