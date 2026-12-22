@@ -42,6 +42,7 @@
 .privilegesScroll{
   min-height:0;flex:1;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;
   padding-bottom:calc(32 * var(--pu) + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch;
+  scroll-padding-top:calc(52 * var(--pu));
 }
 .privilegesScroll::-webkit-scrollbar{display:none}
 .privilegesCards{
@@ -71,7 +72,15 @@
 .privilegesFriesArt{z-index:2;left:calc(62 * var(--pu));top:calc(86 * var(--pu));width:calc(111 * var(--pu));height:calc(121 * var(--pu));object-fit:cover!important;object-position:bottom}
 .privilegesProductReflection{left:calc(.461 * var(--pu));top:calc(74 * var(--pu));width:calc(199.064 * var(--pu));height:calc(182 * var(--pu));mix-blend-mode:soft-light;opacity:.47;object-position:bottom}
 .privilegesProductArt{left:calc(.461 * var(--pu));top:calc(40.154 * var(--pu));width:calc(198.997 * var(--pu));height:calc(215.538 * var(--pu));object-fit:cover!important}
-.privilegesFilters{display:flex;align-items:center;gap:calc(7.383 * var(--pu));padding:calc(20 * var(--pu)) calc(20 * var(--pu)) 0;white-space:nowrap}
+.privilegesFilters{
+  display:flex;align-items:center;gap:calc(7.383 * var(--pu));padding:calc(20 * var(--pu)) calc(20 * var(--pu)) 0;white-space:nowrap;
+  position:-webkit-sticky;position:sticky;top:calc(-12 * var(--pu));z-index:1;
+  background:var(--privSurface);
+}
+.privilegesFilters::after{
+  content:"";position:absolute;top:100%;left:0;right:0;height:calc(8 * var(--pu));
+  background:linear-gradient(to bottom,var(--privSurface),transparent);pointer-events:none;
+}
 .privilegesFilters button{
   height:calc(36.916 * var(--pu));padding:0 calc(14.767 * var(--pu));border-radius:999px;
   font-size:calc(13.843 * var(--pu));line-height:calc(18.458 * var(--pu));letter-spacing:calc(-.1384 * var(--pu));font-weight:400;
