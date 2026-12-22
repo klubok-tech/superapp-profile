@@ -347,6 +347,7 @@ header{left:auto;right:4.267cqw;top:calc(4.267cqw + env(safe-area-inset-top,0px)
 
 </style>
 <link rel="stylesheet" href="profile-backgrounds.css?v=safari-bottom-20261222">
+<link rel="stylesheet" href="privileges.css?v=1">
 <style>
 /* iPhone Safari: opaque dark status area matching the reference.
    Set both the canvas fallback and fixed top tint; preserve the bottom separately. */
@@ -509,7 +510,7 @@ function buildServices(){
 buildServices();
 for(const root of [$('lower'),$('perks')])root.onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.classList.contains('fullBtn')&&root===$('perks')){info('Ваши привилегии',Array.from(root.querySelectorAll('.benefit'),row=>row.querySelector('span').firstChild.textContent+' — '+row.querySelector('b').textContent).join('\n'));return}
+ if(b.classList.contains('fullBtn')&&root===$('perks')){if(window.openPrivilegesScreen){window.openPrivilegesScreen(b);return}info('Ваши привилегии',Array.from(root.querySelectorAll('.benefit'),row=>row.querySelector('span').firstChild.textContent+' — '+row.querySelector('b').textContent).join('\n'));return}
  const desc=b.querySelector('small')?.textContent||'Действие доступно в приложении банка.';
  info(b.innerText.split('\n')[0],desc+' '+(b.querySelector('b')?.lastChild.textContent||''))
 };
@@ -609,4 +610,5 @@ grip.onpointercancel=grip.onpointerup=e=>{panel.style.transition='';panel.style.
 
 for(const id of ['docs','security'])$(id).onclick=()=>info($(id).textContent.trim(),'Этот раздел пока недоступен в прототипе.');
 window.onresize=()=>move();render();
-</script></html>
+</script>
+<script src="privileges.js?v=1"></script></html>
