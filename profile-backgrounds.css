@@ -106,3 +106,19 @@
   line-height:4.8cqw;
   letter-spacing:.072cqw;
 }
+
+/* A-Club carousel — Figma 28095:282411, dark state only. */
+#app.p2 #rail .level{
+  background:#ffffff1a;
+  color:#eeeefb8c;
+  box-shadow:0 .482933cqw 1.931733cqw #0000000a,0 .965867cqw 9.6592cqw #00000005;
+}
+#app.p2 #rail .level span{color:#eeeefb61}
+#app.p2 #rail .level:nth-child(4){
+  background:
+    linear-gradient(90deg,rgba(95,90,90,.18),rgba(95,90,90,.18)),
+    linear-gradient(90deg,rgba(113,0,5,.1) 13.942%,rgba(230,67,57,0) 100%),
+    linear-gradient(90deg,rgba(26,26,26,.81),rgba(26,26,26,.81));
+  color:#fffffff0;
+}
+#app.p2 #rail .level:nth-child(4) span{color:#eeeefb8c}
