@@ -282,6 +282,14 @@ header{left:auto;right:4.267cqw;top:calc(4.267cqw + env(safe-area-inset-top,0px)
 #app .maxRows .deal b{background:none}
 #app .pills span{max-width:100%}
 #view{scroll-padding:16cqw 0 26cqw}
+
+/* Free plan: Figma 28157:44490 */
+#app.free #carousel{padding-top:5.333333cqw}
+#app.free #promo[data-kind=base] #offer{margin-top:5.333333cqw;height:47.466667cqw}
+#app.free #promo[data-kind=base].open{height:52.8cqw}
+#app.free #view h1{font-size:4.266667cqw;line-height:6.4cqw;letter-spacing:.048cqw;font-weight:500;transition:margin-top .36s}
+#app.free #promo[data-kind=base].open+h1{margin-top:4.266667cqw}
+@media(prefers-reduced-motion:reduce){#app.free #view h1{transition:none}}
 </style>
 <link rel="stylesheet" href="profile-backgrounds.css?v=club-20261222">
 
@@ -403,7 +411,11 @@ for(const root of [$('lower'),$('perks')])root.onclick=e=>{
 };
 
 function render(forward=false){
-$('app').className='p'+page+(page===-1?' free':!page&&max&&own<2?' upgrade':'');move();promo();
+$('app').className='p'+page+(page===-1?' free':!page&&max&&own<2?' upgrade':'');
+const offerSection=$('promo'), heading=$('view').querySelector('h1'), tabSection=$('tabs');
+if(page===-1){if(offerSection.nextElementSibling!==heading)heading.before(offerSection)}
+else if(tabSection.nextElementSibling!==offerSection)tabSection.after(offerSection);
+move();promo();
 Array.from($('rail').children).forEach((card,i)=>card.classList.toggle('active',i===page+1));
 $('oneSub').textContent=['Подключить One','Подключён One','Подключён Max','Входит в ваш уровень','Входит в ваш уровень'][own];
 $('onlySub').textContent=own===4?'Входит в ваш уровень':own===3?'Подключён Max':'Подключить One';
