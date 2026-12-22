@@ -193,3 +193,13 @@
 @media(prefers-reduced-transparency:reduce){
   #app:is(.p2,:not(.p2)) #tabs,#app:is(.p2,:not(.p2)) #tabs::before{-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+
+/* Flat Figma light track: no compositing halo or shadow outside its rounded edge.
+   The glass lens retains its own highlights, shadows and press animation. */
+#app:not(.p2) #tabs{
+  box-shadow:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  overflow:hidden;
+}
+#app:not(.p2) #tabs:active{overflow:visible}
