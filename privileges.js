@@ -94,11 +94,13 @@
   // stays still while the scroll surface stretches and springs back.
   function installElasticScroll(surface, config = {}) {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const enabled = () => !reducedMotion.matches && (!config.enabled || config.enabled());
+    const active = () => !config.enabled || config.enabled();
+    const enabled = () => !reducedMotion.matches && active();
     const cardRail = config.pinRail || null;
+    const proxy = config.gestureProxy || null;
     const ignored = (event, selector) => !!(selector && event.target.closest?.(selector));
     let raw = 0, offset = 0, velocity = 0, lastPull = 0;
-    let frame = 0, wheelTimer = 0, touch = null, mouse = null;
+    let frame = 0, wheelTimer = 0, touch = null, mouse = null, proxyGesture = null;
     let suppressClickUntil = 0;
     let momentumUntil = 0, nativeTop = 0, nativeTime = 0, nativeVelocity = 0;
     const limit = () => Math.min(92, surface.clientWidth * .22);
@@ -134,7 +136,7 @@
     }
     function reset() {
       stopMotion();
-      raw = velocity = lastPull = 0; touch = mouse = null;
+      raw = velocity = lastPull = 0; touch = mouse = proxyGesture = null;
       momentumUntil = nativeVelocity = nativeTime = 0;
       suppressClickUntil = 0;
       surface.classList.remove('isElasticDragging');
@@ -199,9 +201,10 @@
     }
     function begin(id, x, y) {
       takeOver();
+      suppressClickUntil = 0;
       momentumUntil = 0;
       nativeTop = surface.scrollTop; nativeTime = performance.now(); nativeVelocity = 0;
-      return {id, x, y, lastY:y, axis:null, pulled:false};
+      return {id, x, y, lastY:y, axis:null, pulled:false, moved:false, moveTime:performance.now(), dragVelocity:0};
     }
     function move(gesture, x, y, event) {
       const dy = y - gesture.lastY;
@@ -220,6 +223,68 @@
     function finish(gesture) {
       if (gesture?.pulled) suppressClickUntil = performance.now() + 320;
       springBack();
+    }
+
+    // Floating controls are siblings, not descendants, of the scroll view.
+    // Consume a drag there just as native scrolling would, handing only the
+    // unconsumed distance at either boundary to the existing elastic spring.
+    function manualDelta(dy, now) {
+      if (!dy || !active()) return false;
+      if (enabled() && raw && Math.sign(raw) !== Math.sign(dy)) {
+        const unwind = Math.sign(dy) * Math.min(Math.abs(raw), Math.abs(dy));
+        pull(unwind, now);
+        dy -= unwind;
+      }
+      if (!dy) return !!raw;
+      if (enabled() && raw) return pull(dy, now);
+      const before = surface.scrollTop;
+      const max = Math.max(0, surface.scrollHeight - surface.clientHeight);
+      const target = Math.max(0, Math.min(max, before - dy));
+      surface.scrollTop = target;
+      const remainder = dy + target - before;
+      return enabled() && Math.abs(remainder) > .5 && pull(remainder, now);
+    }
+    function moveManual(gesture, event) {
+      if (!active()) return false;
+      const y = event.clientY, dx = event.clientX - gesture.x;
+      let dy = y - gesture.lastY;
+      const now = performance.now();
+      if (!gesture.axis) {
+        const totalY = y - gesture.y;
+        if (Math.max(Math.abs(dx), Math.abs(totalY)) < 6) return false;
+        gesture.axis = Math.abs(totalY) > Math.abs(dx) ? 'y' : 'x';
+        dy = totalY;
+      }
+      gesture.lastY = y;
+      gesture.moved = true;
+      if (gesture.axis !== 'y') return false;
+      const elapsed = Math.max(8, Math.min(80, now - gesture.moveTime));
+      gesture.dragVelocity = Math.max(-3200, Math.min(3200, gesture.dragVelocity * .35 + dy * 1000 / elapsed * .65));
+      gesture.moveTime = now;
+      if (manualDelta(dy, now)) gesture.pulled = true;
+      if (event.cancelable) event.preventDefault();
+      surface.classList.add('isElasticDragging');
+      return true;
+    }
+    function finishManual(gesture, canceled = false) {
+      surface.classList.remove('isElasticDragging');
+      if (!gesture?.moved) { springBack(); return; }
+      suppressClickUntil = performance.now() + 320;
+      if (canceled || !enabled() || raw || Math.abs(offset) > .25 || performance.now() - gesture.moveTime > 110 || Math.abs(gesture.dragVelocity) < 70) {
+        springBack(); return;
+      }
+      stopMotion();
+      let v = gesture.dragVelocity, last = performance.now();
+      const glide = now => {
+        if (!active() || !enabled()) { frame = 0; springBack(); return; }
+        const dt = Math.min(.035, Math.max(.001, (now - last) / 1000));
+        last = now;
+        v *= Math.exp(-5.4 * dt);
+        if (manualDelta(v * dt, now)) { frame = 0; springBack(); return; }
+        if (Math.abs(v) < 22) { frame = 0; return; }
+        frame = requestAnimationFrame(glide);
+      };
+      frame = requestAnimationFrame(glide);
     }
     surface.addEventListener('touchstart', event => {
       if (!enabled() || ignored(event, config.ignoreTouch)) return;
@@ -263,21 +328,23 @@
       const gesture = touch; touch = null; finish(gesture);
     }, {passive:true});
 
-    // Desktop preview: allow a mouse drag at the boundary, and trackpad
-    // wheel momentum to use the same resistance and rebound.
+    // Desktop preview: allow full vertical mouse drag when requested, and
+    // trackpad wheel momentum to use the same resistance and rebound.
     surface.addEventListener('pointerdown', event => {
-      if (event.pointerType !== 'mouse' || event.button !== 0 || !enabled() || ignored(event, config.ignoreMouse)) return;
+      if (event.pointerType !== 'mouse' || event.button !== 0 || !(config.mouseScroll ? active() : enabled()) || ignored(event, config.ignoreMouse)) return;
       mouse = begin(event.pointerId, event.clientX, event.clientY);
     });
-    surface.addEventListener('pointermove', event => {
+    window.addEventListener('pointermove', event => {
       if (!mouse || event.pointerId !== mouse.id || !event.buttons) return;
-      if (move(mouse, event.clientX, event.clientY, event) && !surface.hasPointerCapture(event.pointerId)) {
+      const handled = config.mouseScroll ? moveManual(mouse, event) : move(mouse, event.clientX, event.clientY, event);
+      if (handled && !surface.hasPointerCapture(event.pointerId)) {
         surface.setPointerCapture(event.pointerId);
       }
     });
     const endMouse = event => {
       if (!mouse || event.pointerId !== mouse.id) return;
-      const gesture = mouse; mouse = null; finish(gesture);
+      const gesture = mouse; mouse = null;
+      if (config.mouseScroll) finishManual(gesture, event.type !== 'pointerup'); else finish(gesture);
     };
     window.addEventListener('pointerup', endMouse);
     window.addEventListener('pointercancel', endMouse);
@@ -287,6 +354,7 @@
       momentumUntil = 0;
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? surface.clientHeight : 1;
       const delta = -event.deltaY * unit;
+      if (config.mouseScroll && frame) takeOver();
       if (!raw && !isOutward(delta)) return;
       if (frame) takeOver();
       if (!pull(delta, performance.now())) return;
@@ -299,6 +367,43 @@
         event.preventDefault(); event.stopImmediatePropagation();
       }
     }, true);
+
+    if (proxy) {
+      proxy.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0 || !active() || proxyGesture || mouse || touch) return;
+        proxyGesture = begin(event.pointerId, event.clientX, event.clientY);
+      });
+      window.addEventListener('pointermove', event => {
+        if (!proxyGesture || event.pointerId !== proxyGesture.id) return;
+        if (moveManual(proxyGesture, event) && !proxy.hasPointerCapture(event.pointerId)) {
+          proxy.setPointerCapture(event.pointerId);
+        }
+      });
+      const endProxy = event => {
+        if (!proxyGesture || event.pointerId !== proxyGesture.id) return;
+        const gesture = proxyGesture; proxyGesture = null;
+        finishManual(gesture, event.type !== 'pointerup');
+      };
+      window.addEventListener('pointerup', endProxy);
+      window.addEventListener('pointercancel', endProxy);
+      // Touch initially captures the pressed button implicitly. Moving that
+      // capture to the footer must not terminate the active drag.
+      proxy.addEventListener('lostpointercapture', event => { if (event.target === proxy) endProxy(event); });
+      proxy.addEventListener('wheel', event => {
+        if (!active() || event.ctrlKey || proxyGesture || touch || mouse || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+        if (event.cancelable) event.preventDefault();
+        if (frame) takeOver();
+        const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? surface.clientHeight : 1;
+        const pulled = manualDelta(-event.deltaY * unit, performance.now());
+        clearTimeout(wheelTimer);
+        if (pulled || offset) wheelTimer = setTimeout(springBack, 90);
+      }, {passive:false});
+      proxy.addEventListener('click', event => {
+        if (performance.now() < suppressClickUntil && event.detail) {
+          event.preventDefault(); event.stopImmediatePropagation();
+        }
+      }, true);
+    }
     return reset;
   }
   const resetElasticScroll = installElasticScroll(scroll, {
@@ -335,6 +440,8 @@
   }
   const resetProfileElastic = installElasticScroll(profileView, {
     enabled: () => screen.hidden && !profileView.inert && !app.classList.contains('closed'),
+    gestureProxy: app.querySelector('footer'),
+    mouseScroll: true,
     // The program carousel owns mouse pointer capture; don't interfere
     // with its horizontal drag or the native tier selector controls.
     ignoreMouse: '#carousel,#tabs,input,select',

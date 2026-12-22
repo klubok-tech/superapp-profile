@@ -13,6 +13,9 @@
 #app.p2 #profileElasticViewport{background:#151517}
 @media(min-width:600px){#profileElasticViewport{top:12.8cqw}}
 #app #profileElasticViewport>#view{inset:0;border-radius:0;overscroll-behavior:none}
+/* A drag starting on the floating navigation/CTA is forwarded to the
+   profile scroll surface. Short presses still activate their own controls. */
+#app footer #nav,#app footer #upgrade{touch-action:none}
 #profileElasticViewport::before{
   content:"";position:absolute;inset:0 0 auto;height:94.4cqw;
   background:var(--profile-pull-bg,transparent);visibility:hidden;pointer-events:none;
