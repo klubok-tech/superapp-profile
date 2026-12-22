@@ -18,6 +18,15 @@
   background:var(--profile-pull-bg,transparent);visibility:hidden;pointer-events:none;
 }
 #profileElasticViewport.pullTop::before{visibility:visible}
+/* Alfa Only has a diagonal iridescent gradient. During a top pull, render
+   it once on the expanding viewport, rather than restarting it on the hero. */
+#app.p1 #profileElasticViewport.pullTop::before{
+  height:calc(94.4cqw + var(--profile-pull-distance,0px));
+  mask-image:linear-gradient(to bottom,#000 0%,#000 29%,transparent 100%);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 29%,transparent 100%);
+}
+#app.p1 #profileElasticViewport.pullTop>#view{background:transparent;transition:none}
+#app.p1 #profileElasticViewport.pullTop #hero::after{visibility:hidden}
 #app #panel.elasticPanel{
   display:flex;flex-direction:column;padding:0;overflow:hidden;overflow:clip;
 }
