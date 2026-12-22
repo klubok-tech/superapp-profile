@@ -122,3 +122,6 @@
   color:#fffffff0;
 }
 #app.p2 #rail .level:nth-child(4) span{color:#eeeefb8c}
+
+/* Privileges heading to tier switch: exactly 12px at the 375px design width. */
+#app:not(.free) #view h1{margin-bottom:3.2cqw}
