@@ -92,9 +92,11 @@
   // Keep the native momentum scrolling in the middle of the list. Only
   // handle outward gestures at the two boundaries; the clipping viewport
   // stays still while the scroll surface stretches and springs back.
-  function installElasticScroll(surface) {
+  function installElasticScroll(surface, config = {}) {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const cardRail = surface.querySelector('.privilegesCards');
+    const enabled = () => !reducedMotion.matches && (!config.enabled || config.enabled());
+    const cardRail = config.pinRail || null;
+    const ignored = (event, selector) => !!(selector && event.target.closest?.(selector));
     let raw = 0, offset = 0, velocity = 0, lastPull = 0;
     let frame = 0, wheelTimer = 0, touch = null, mouse = null;
     let suppressClickUntil = 0;
@@ -115,14 +117,16 @@
         surface.classList.remove('isElastic');
         surface.style.removeProperty('--elastic-shift');
         surface.style.removeProperty('--elastic-pin-offset');
+        config.onPaint?.(0);
         return;
       }
       // When the filters are pinned, compensate for upward displacement
       // at the bottom so they never slip underneath the fixed heading.
-      const pinned = surface.scrollTop >= cardRail.offsetHeight + surface.clientWidth * 12 / 375 - 1;
+      const pinned = cardRail && surface.scrollTop >= cardRail.offsetHeight + surface.clientWidth * 12 / 375 - 1;
       surface.style.setProperty('--elastic-shift', offset.toFixed(2) + 'px');
       surface.style.setProperty('--elastic-pin-offset', (pinned && offset < 0 ? -offset : 0).toFixed(2) + 'px');
       surface.classList.add('isElastic');
+      config.onPaint?.(offset);
     }
     function stopMotion() {
       cancelAnimationFrame(frame); frame = 0;
@@ -143,6 +147,7 @@
     }
     function isOutward(delta) {
       const max = Math.max(0, surface.scrollHeight - surface.clientHeight);
+      if (config.onlyWhenScrollable && max < 2) return false;
       const y = surface.scrollTop;
       // If an older browser provides its own native rubber band, don't
       // compound it with a second elastic displacement.
@@ -150,7 +155,7 @@
       return (delta > 0 && y <= 1) || (delta < 0 && y >= max - 1);
     }
     function pull(delta, now) {
-      if (reducedMotion.matches || screen.hidden || !delta) return false;
+      if (!enabled() || !delta) return false;
       if (!raw && !isOutward(delta)) return false;
       let next = raw + delta;
       if (raw && Math.sign(next) !== Math.sign(raw)) next = 0;
@@ -168,7 +173,7 @@
       stopMotion();
       raw = 0;
       surface.classList.remove('isElasticDragging');
-      if (reducedMotion.matches || screen.hidden || Math.abs(offset) < .25) {
+      if (!enabled() || Math.abs(offset) < .25) {
         velocity = 0; paint(0); return;
       }
       let x = offset;
@@ -185,7 +190,7 @@
           x += v * dt;
           remaining -= dt;
         }
-        if (Math.sign(x) !== direction || (Math.abs(x) < .25 && Math.abs(v) < 10) || screen.hidden) {
+        if (Math.sign(x) !== direction || (Math.abs(x) < .25 && Math.abs(v) < 10) || !enabled()) {
           frame = 0; velocity = 0; paint(0); return;
         }
         paint(x); frame = requestAnimationFrame(spring);
@@ -217,7 +222,7 @@
       springBack();
     }
     surface.addEventListener('touchstart', event => {
-      if (reducedMotion.matches) return;
+      if (!enabled() || ignored(event, config.ignoreTouch)) return;
       if (event.touches.length !== 1) { touch = null; springBack(); return; }
       const finger = event.touches[0];
       touch = begin(finger.identifier, finger.clientX, finger.clientY);
@@ -239,7 +244,7 @@
     // Translate the remaining measured momentum into a short spring impulse
     // instead of stopping the surface abruptly at that edge.
     surface.addEventListener('scroll', () => {
-      if (reducedMotion.matches || screen.hidden || (!touch && !momentumUntil)) return;
+      if (!enabled() || (!touch && !momentumUntil)) return;
       const now = performance.now(), y = surface.scrollTop;
       const delta = y - nativeTop, elapsed = now - nativeTime;
       if (elapsed > 0) nativeVelocity = nativeVelocity * .4 + Math.max(-6000,Math.min(6000,delta * 1000 / Math.max(8,elapsed))) * .6;
@@ -261,7 +266,7 @@
     // Desktop preview: allow a mouse drag at the boundary, and trackpad
     // wheel momentum to use the same resistance and rebound.
     surface.addEventListener('pointerdown', event => {
-      if (event.pointerType !== 'mouse' || event.button !== 0 || reducedMotion.matches) return;
+      if (event.pointerType !== 'mouse' || event.button !== 0 || !enabled() || ignored(event, config.ignoreMouse)) return;
       mouse = begin(event.pointerId, event.clientX, event.clientY);
     });
     surface.addEventListener('pointermove', event => {
@@ -278,7 +283,7 @@
     window.addEventListener('pointercancel', endMouse);
     surface.addEventListener('lostpointercapture', endMouse);
     surface.addEventListener('wheel', event => {
-      if (reducedMotion.matches || event.ctrlKey || touch || mouse || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      if (!enabled() || ignored(event, config.ignoreWheel) || event.ctrlKey || touch || mouse || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
       momentumUntil = 0;
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? surface.clientHeight : 1;
       const delta = -event.deltaY * unit;
@@ -296,7 +301,70 @@
     }, true);
     return reset;
   }
-  const resetElasticScroll = installElasticScroll(scroll);
+  const resetElasticScroll = installElasticScroll(scroll, {
+    enabled: () => !screen.hidden,
+    pinRail: scroll.querySelector('.privilegesCards')
+  });
+
+  // Every profile program uses #view. The outer viewport preserves the
+  // original rounded profile edge and prevents a gap beneath the tab bar.
+  const profileViewport = document.createElement('div');
+  profileViewport.id = 'profileElasticViewport';
+  profileView.before(profileViewport);
+  profileViewport.append(profileView);
+  const hero = document.getElementById('hero');
+  const pullBackgrounds = new Map();
+  let paintedTheme = null;
+  function paintProfileEdge(offset) {
+    if (offset <= 0) { profileViewport.classList.remove('pullTop'); return; }
+    const theme = app.classList.contains('free') ? 'free' : app.classList.contains('p2') ? 'club' : app.classList.contains('p1') ? 'only' : 'alfa';
+    if (paintedTheme !== theme) {
+      if (!pullBackgrounds.has(theme)) {
+        // Use the existing hero artwork/gradient for the uncovered area,
+        // not an approximation or an extra image download.
+        const bg = theme === 'free' ? getComputedStyle(hero).backgroundColor :
+          theme === 'club' ? getComputedStyle(document.getElementById('shade')).background :
+          getComputedStyle(hero, theme === 'only' ? '::after' : '::before').background;
+        pullBackgrounds.set(theme, bg || 'transparent');
+      }
+      profileViewport.style.setProperty('--profile-pull-bg',pullBackgrounds.get(theme));
+      paintedTheme = theme;
+    }
+    profileViewport.classList.add('pullTop');
+  }
+  const resetProfileElastic = installElasticScroll(profileView, {
+    enabled: () => screen.hidden && !profileView.inert && !app.classList.contains('closed'),
+    // The program carousel owns mouse pointer capture; don't interfere
+    // with its horizontal drag or the native tier selector controls.
+    ignoreMouse: '#carousel,#tabs,input,select',
+    ignoreTouch: 'input,select',
+    onPaint: paintProfileEdge
+  });
+  const profileObserver = new MutationObserver(resetProfileElastic);
+  profileObserver.observe(app,{attributes:true,attributeFilter:['class']});
+  profileObserver.observe(profileView,{attributes:true,attributeFilter:['inert']});
+
+  // The chooser is itself a sheet with a separate dismissal gesture.
+  // Move only its inner scroll surface; never override the sheet transform.
+  const chooser = document.getElementById('chooser');
+  const scenarioPanel = document.getElementById('panel');
+  const panelScroll = document.createElement('div');
+  panelScroll.id = 'panelElasticScroll';
+  scenarioPanel.classList.add('elasticPanel');
+  while (scenarioPanel.firstChild) panelScroll.append(scenarioPanel.firstChild);
+  scenarioPanel.append(panelScroll);
+  const resetPanelElastic = installElasticScroll(panelScroll, {
+    enabled: () => !chooser.inert && chooser.classList.contains('shown'),
+    onlyWhenScrollable: true,
+    ignoreTouch: '#grip,input,select',
+    ignoreMouse: '#grip,input,select',
+    ignoreWheel: '#grip,select'
+  });
+  const chooserObserver = new MutationObserver(() => {
+    resetPanelElastic();
+    if (!chooser.inert) panelScroll.scrollTop = 0;
+  });
+  chooserObserver.observe(chooser,{attributes:true,attributeFilter:['class','inert']});
 
   function filterPrivileges(filter, withFeedback = false) {
     resetElasticScroll();

@@ -1,7 +1,35 @@
 /* Figma 28145:63482 — standalone privileges state. Units follow the
    prototype's 375-point reference screen; existing profile styles stay intact. */
 #app.privilegesState{background:#000}
-#app.privilegesState>header,#app.privilegesState>#view,#app.privilegesState>footer{visibility:hidden;pointer-events:none}
+#app.privilegesState>header,#app.privilegesState>#view,#app.privilegesState>#profileElasticViewport,#app.privilegesState>footer{visibility:hidden;pointer-events:none}
+/* Shared elastic surfaces: the profile keeps its existing bounds, dark
+   status area and floating navigation; the scenario sheet keeps its own
+   slide/dismiss transform on the outer panel. */
+#app{overflow:clip}
+#profileElasticViewport{
+  position:absolute;inset:env(safe-area-inset-top,0px) 0 0;
+  overflow:hidden;overflow:clip;border-radius:8.533cqw 8.533cqw 0 0;background:#fcfcfc;
+}
+#app.p2 #profileElasticViewport{background:#151517}
+@media(min-width:600px){#profileElasticViewport{top:12.8cqw}}
+#app #profileElasticViewport>#view{inset:0;border-radius:0;overscroll-behavior:none}
+#profileElasticViewport::before{
+  content:"";position:absolute;inset:0 0 auto;height:94.4cqw;
+  background:var(--profile-pull-bg,transparent);visibility:hidden;pointer-events:none;
+}
+#profileElasticViewport.pullTop::before{visibility:visible}
+#app #panel.elasticPanel{
+  display:flex;flex-direction:column;padding:0;overflow:hidden;overflow:clip;
+}
+#panelElasticScroll{
+  flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:none;
+  padding:0 16px calc(24px + env(safe-area-inset-bottom,0px));
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+#panelElasticScroll::-webkit-scrollbar{display:none}
+#view,#panelElasticScroll{--elastic-shift:0px;--elastic-pin-offset:0px}
+#view.isElastic,#panelElasticScroll.isElastic{transform:translate3d(0,var(--elastic-shift),0)}
+#view.isElasticDragging,#panelElasticScroll.isElasticDragging{user-select:none;-webkit-user-select:none}
 #privilegesScreen[hidden]{display:none}
 #privilegesScreen{
   --pu:calc(100cqw / 375);
@@ -40,7 +68,7 @@
   letter-spacing:calc(.18 * var(--pu));font-weight:500;color:var(--privInk);
 }
 .privilegesElasticViewport{
-  min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden;
+  min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden;overflow:clip;
   position:relative;background:var(--privSurface);
 }
 .privilegesScroll{
