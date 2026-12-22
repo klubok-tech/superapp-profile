@@ -96,17 +96,7 @@ border:1px solid #ffffffa1;color:#484850}
 #sell[aria-checked=true] i:before{transform:translateX(19px)}
 #rail{position:relative;pointer-events:none}
 
-.free #tabs,.free #perks,#basic{display:none}.free #basic{display:block}.free #content{min-height:0}
-#basic div{display:grid;grid-template-columns:8.533cqw minmax(0,1fr) auto;column-gap:3.2cqw;padding:0 5.333cqw;min-height:14.933cqw;font-size:3.65cqw;line-height:4.8cqw;align-content:center;align-items:center;text-align:left}
-
-#basic div:nth-child(2):before{background-position-y:33.333%}
-#basic div:nth-child(3):before{background-position-y:66.667%}
-#basic div:nth-child(4):before{background-position-y:100%}
-#basic b{grid-area:1/3/3/4;border-radius:99px;padding:1.33cqw 2.13cqw;background:#f1f2f3;font-size:3.4cqw;white-space:nowrap;font-weight:600}
-#basic small{grid-area:2/2;color:#72727c;font-size:3.42cqw;align-self:start}
-#basic span{grid-area:1/2;align-self:end;line-height:5.33cqw}
-#next{width:89.34%;margin:4cqw auto 0;display:block;padding:16px;border-radius:22px;background:linear-gradient(120deg,#fee3df,#edebff);color:#242326;font-weight:600}
-#next[hidden]{display:none}
+.free #tabs{display:none}
 @media(prefers-reduced-motion:reduce){#panel,#veil{transition:none}}
 #tabs button[data-locked].active:before{content:"";display:inline-block;width:10px;height:12px;margin-right:4px;vertical-align:-1px;background:currentColor;clip-path:polygon(0 38%,15% 38%,15% 17%,30% 2%,70% 2%,85% 17%,85% 38%,70% 38%,70% 23%,60% 16%,40% 16%,30% 23%,30% 38%,100% 38%,100% 100%,0 100%)}
 @media(max-width:599.98px){
@@ -134,10 +124,10 @@ border:1px solid #ffffffa1;color:#484850}
 .p2 #tabs button.active{color:white}
 .p2 #tabs button[data-connected].active::before{color:#58d971}
 .p2 #tabs button.active[data-locked]::before,.p2 #tabs button[data-connected]:not(.active)::before{color:#b8b8bf}
-#tierNote{margin:0 5.33%;padding:6cqw 3cqw;background:#86869114;border-radius:6cqw;text-align:center;line-height:1.45}
-#tierNote button{display:block;margin:4cqw auto 0;font-weight:600;padding:3cqw 6cqw;border-radius:30px;background:#86869120}
-#content.previewTier{min-height:0}
-#content.previewTier #perks{display:none}
+
+
+
+
 #options .duck{-webkit-clip-path:url(#clubShape);clip-path:url(#clubShape)}
 #options .freeArt{-webkit-clip-path:url(#cardShape);clip-path:url(#cardShape)}
 #options .heart{-webkit-clip-path:url(#heartShape);clip-path:url(#heartShape)}
@@ -226,7 +216,7 @@ header{left:auto;right:4.267cqw;top:calc(4.267cqw + env(safe-area-inset-top,0px)
 .benefit small,.service small{display:block;color:var(--muted);font-size:3.46667cqw;line-height:4.26667cqw;margin-top:0.53333cqw}
 .benefit b{font-weight:500;border-radius:5.33333cqw;padding:1.06667cqw 2.13333cqw;font-size:3.46667cqw;line-height:5.33333cqw;letter-spacing:0.016cqw;background:#f1f2f3;white-space:nowrap}
 .benefit s{opacity:.42;margin-right:1.06667cqw}
-.maxRows b{background:linear-gradient(160deg,#e9fcff,#bcecff)}
+.maxRows .benefit b{background:linear-gradient(160deg,#e9fcff,#bcecff)}
 .p1 .benefit b{background:linear-gradient(132deg,#cdf7e2,#cad0e6 40%,#edf4ea)}
 .p2 .benefit b{background:linear-gradient(100deg,#5b160f,#212124)}
 .deals{display:flex;gap:2.13333cqw;padding:0 5.33333cqw 4.26667cqw;overflow:auto;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding:5.33333cqw}
@@ -287,6 +277,12 @@ header{left:auto;right:4.267cqw;top:calc(4.267cqw + env(safe-area-inset-top,0px)
 #app .service.salary .banner{line-height:5.33cqw}
 #app #view{user-select:auto}
 #hero,#tabs,#promo,#nav{user-select:none}
+#carousel:focus-visible{outline:2px solid #7280aa;outline-offset:-2px;border-radius:6.4cqw}
+#app .maxRows .deal{background:linear-gradient(white 30%,#f6ecec)}
+#app .maxRows .deal:nth-child(2){background:linear-gradient(white 32%,#dff4ff)}
+#app .maxRows .deal b{background:none}
+#app .pills span{max-width:100%}
+#view{scroll-padding:16cqw 0 26cqw}
 </style>
 <main id="app"><div id="statusLine" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 78 13"><path d="M0 8h3v5H0zM5 6h3v7H5zM10 3h3v10h-3zM15 1h3v12h-3zM26 4Q34 -3 43 4L41 6Q34 1 28 6ZM29 7Q34 2.5 40 7L38 9Q34 6 31 9ZM32 10Q34.5 8 37 10L34.5 13Z"/><rect x="51" y=".6" width="24" height="12" rx="3.5" stroke="currentColor" stroke-width="1" opacity=".45" fill="none"/><rect x="53" y="2.5" width="20" height="8" rx="2"/><path d="M76 4.5q4 2 0 4" opacity=".5"/></svg></div>
 <header><button id="closeProfile" aria-label="Закрыть профиль"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></header><button id="reopen" hidden>Открыть профиль</button>
