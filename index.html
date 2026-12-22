@@ -283,13 +283,18 @@ header{left:auto;right:4.267cqw;top:calc(4.267cqw + env(safe-area-inset-top,0px)
 #app .pills span{max-width:100%}
 #view{scroll-padding:16cqw 0 26cqw}
 
-/* Free plan: Figma 28157:44490 */
-#app.free #carousel{padding-top:5.333333cqw}
-#app.free #promo[data-kind=base] #offer{margin-top:5.333333cqw;height:47.466667cqw}
-#app.free #promo[data-kind=base].open{height:52.8cqw}
-#app.free #view h1{font-size:4.266667cqw;line-height:6.4cqw;letter-spacing:.048cqw;font-weight:500;transition:margin-top .36s}
-#app.free #promo[data-kind=base].open+h1{margin-top:4.266667cqw}
-@media(prefers-reduced-motion:reduce){#app.free #view h1{transition:none}}
+/* Privileges heading, shared across plan variants: Figma profile screens. */
+#app #carousel{padding-top:5.333333cqw}
+#app #view h1{font-family:"Alfa Interface Sans Full",Arial,sans-serif;font-size:4.266667cqw;line-height:6.4cqw;letter-spacing:.048cqw;font-weight:500;color:#030306e0;text-align:center;min-height:6.4cqw;white-space:nowrap;margin:6.4cqw 0 4.266667cqw;transition:margin-top .36s,color .45s}
+#app.p1 #view h1{margin-bottom:3.2cqw}
+#app.p2 #view h1{color:#fffffff0;letter-spacing:-.040027cqw}
+#app.promoBefore #promo:is([data-kind=base],[data-kind=only],[data-kind=savings]) #offer{margin-top:5.333333cqw}
+#app.promoBefore #promo[data-kind=base] #offer{height:47.466667cqw}
+#app.promoBefore #promo[data-kind=base].open{height:52.8cqw}
+#app.promoBefore #promo[data-kind=only].open{height:52.263333cqw}
+#app.promoBefore #promo[data-kind=savings].open{height:53.333333cqw}
+#app.promoBefore #promo.open+h1{margin-top:4.266667cqw}
+@media(prefers-reduced-motion:reduce){#app #view h1{transition:none}}
 </style>
 <link rel="stylesheet" href="profile-backgrounds.css?v=club-20261222">
 
@@ -413,7 +418,9 @@ for(const root of [$('lower'),$('perks')])root.onclick=e=>{
 function render(forward=false){
 $('app').className='p'+page+(page===-1?' free':!page&&max&&own<2?' upgrade':'');
 const offerSection=$('promo'), heading=$('view').querySelector('h1'), tabSection=$('tabs');
-if(page===-1){if(offerSection.nextElementSibling!==heading)heading.before(offerSection)}
+const promoBefore=page===-1||page===0&&own===2&&max;
+$('app').classList.toggle('promoBefore',promoBefore);
+if(promoBefore){if(offerSection.nextElementSibling!==heading)heading.before(offerSection)}
 else if(tabSection.nextElementSibling!==offerSection)tabSection.after(offerSection);
 move();promo();
 Array.from($('rail').children).forEach((card,i)=>card.classList.toggle('active',i===page+1));
