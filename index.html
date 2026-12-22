@@ -332,7 +332,7 @@ function buildOffer(key){
  }).join('');
 }
 function promo(){
- const key=!ups||dismissed?'':own===0&&page===-1?'base':own===1&&!page&&!max?'max':own===2&&!page&&max?$('variant').value:own===3&&page===1&&tier===1?'club':'';
+ const key=!ups||dismissed?'':own===0&&page===-1?'base':own===1&&!page&&!max?'max':own===2&&!page&&max?$('variant').value:'';
  if(key===promoKey)return;
  clearTimeout(promoTimer);promoKey=key;
  const box=$('promo');box.classList.remove('open');box.inert=true;
