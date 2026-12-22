@@ -316,8 +316,9 @@ header{left:auto;right:4.267cqw;top:calc(4.267cqw + env(safe-area-inset-top,0px)
 #app.connectedMax #perks .benefit:nth-child(2) b{min-width:18.133333cqw}
 #app.connectedMax #perks .benefit:nth-child(7) b{min-width:13.333333cqw}
 #app.connectedMax #perks>.fullBtn{width:91.466667cqw;height:13.866667cqw;margin:2.133333cqw auto 0;border-radius:6.4cqw;background:#212124;color:#fffffff0}
-#app.connectedMax #lower{margin-top:6.4cqw;gap:6.4cqw;color:#030306e0}
-#app.connectedMax #lower>.maxSectionTitle{display:block;margin:0;text-align:center;font-size:4.8cqw;line-height:6.4cqw;font-weight:500;letter-spacing:-.032cqw}
+#app.alfaBenefit #lower{margin-top:6.4cqw;gap:6.4cqw}
+#app.alfaBenefit #lower>.maxSectionTitle{display:block;margin:0;color:#030306e0;text-align:center;font-size:4.8cqw;line-height:6.4cqw;font-weight:500;letter-spacing:-.032cqw}
+#app.connectedMax #lower{color:#030306e0}
 #app.connectedMax #lower .service h2{color:#030306e0;font-size:4.8cqw;line-height:6.4cqw;letter-spacing:-.032cqw;font-weight:500}
 #app.connectedMax #lower .service p,#app.connectedMax #lower .service small{color:#0404138c}
 #app.connectedMax #lower .salary{position:relative;overflow:hidden;border-radius:7.466667cqw;box-shadow:0 1.066667cqw 4.266667cqw #03030614}
@@ -516,6 +517,7 @@ for(const root of [$('lower'),$('perks')])root.onclick=e=>{
 function render(forward=false){
 $('app').className='p'+page+(page===-1?' free':!page&&max&&own<2?' upgrade':'');
 $('app').classList.toggle('connectedMax',own===2&&page===0&&max);
+$('app').classList.toggle('alfaBenefit',page===0&&(own===1||own===2));
 const offerSection=$('promo'), heading=$('view').querySelector('h1'), tabSection=$('tabs');
 const promoBefore=page===-1||page===0&&own===2&&max;
 $('app').classList.toggle('promoBefore',promoBefore);
