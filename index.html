@@ -347,49 +347,23 @@ header{left:auto;right:4.267cqw;top:calc(4.267cqw + env(safe-area-inset-top,0px)
 </style>
 <link rel="stylesheet" href="profile-backgrounds.css?v=safari-bottom-20261222">
 <style>
-/* Mobile: the content surface fills the current visible viewport.
-   Keep the top status area dark and the bottom in the active profile theme. */
+/* iPhone Safari: opaque dark status area matching the reference.
+   Set both the canvas fallback and fixed top tint; preserve the bottom separately. */
 #safari-status-tint,#safari-bottom-tint{display:none}
-@media(max-width:599.98px){
-  html:root{
-    --profile-surface:#fcfcfc;
-    --profile-status:#121214;
-    background-color:var(--profile-status);
-    background-image:linear-gradient(to bottom,var(--profile-status) 0,var(--profile-status) env(safe-area-inset-top,0px),var(--profile-surface) env(safe-area-inset-top,0px),var(--profile-surface) 100%);
-    background-attachment:fixed;
-    background-repeat:no-repeat;
-    background-size:100% 100%;
-    overflow:hidden;
-  }
-  html:root:has(#app.p2){--profile-surface:#151517;background-color:var(--profile-status)}
-  body{
-    display:block;
-    height:100vh;height:100dvh;height:var(--profile-viewport-height,100dvh);
-    min-height:0;overflow:hidden;
-    background-color:var(--profile-status);
-  }
-  #app{
-    width:100%;max-width:none;
-    height:100vh;height:100dvh;height:var(--profile-viewport-height,100dvh);
-    max-height:none;margin:0;
-    z-index:1;
-  }
-  #app:not(.closed){
-    background-color:var(--profile-surface);
-    background-image:linear-gradient(to bottom,#000 0,#000 env(safe-area-inset-top,0px),var(--profile-surface) env(safe-area-inset-top,0px),var(--profile-surface) 100%);
-  }
-  #app #view{bottom:0}
-  #safari-bottom-tint{
-    display:block;position:fixed;bottom:0;left:0;right:0;
-    height:max(4px,env(safe-area-inset-bottom,0px));
-    background-color:var(--profile-surface);pointer-events:none;z-index:0;
-  }
-  @supports(-webkit-touch-callout:none){
+@supports(-webkit-touch-callout:none){
+  @media(max-width:599.98px){
+    html:root,html:root:has(#app.p2){background-color:#121214}
+    body{background-color:#121214}
     #safari-status-tint{
       display:block;position:fixed;top:0;left:0;right:0;
       height:env(safe-area-inset-top,0px);
-      background-color:var(--profile-status);pointer-events:none;z-index:100;
+      background-color:#121214;pointer-events:none;z-index:100;
     }
+    #safari-bottom-tint{
+      display:block;position:fixed;bottom:0;left:0;right:0;height:4px;
+      background-color:#fcfcfc;pointer-events:none;z-index:100;
+    }
+    body:has(#app.p2) #safari-bottom-tint{background-color:#151517}
   }
 }
 </style>
@@ -633,26 +607,4 @@ grip.onpointercancel=grip.onpointerup=e=>{panel.style.transition='';panel.style.
 
 for(const id of ['docs','security'])$(id).onclick=()=>info($(id).textContent.trim(),'Этот раздел пока недоступен в прототипе.');
 window.onresize=()=>move();render();
-
-/* Follow the actual visible mobile viewport when browser chrome expands/collapses. */
-(()=>{
-  const mobile=matchMedia('(max-width:599.98px)');
-  const root=document.documentElement;
-  const vv=window.visualViewport;
-  let frame=0;
-  function fit(){
-    frame=0;
-    if(!mobile.matches){root.style.removeProperty('--profile-viewport-height');return;}
-    if(vv && Math.abs(vv.scale-1)>.01)return;
-    const h=vv && vv.height>0?vv.height:window.innerHeight;
-    if(h>0)root.style.setProperty('--profile-viewport-height',Math.ceil(h)+'px');
-  }
-  function queueFit(){if(!frame)frame=requestAnimationFrame(fit);}
-  fit();
-  window.addEventListener('resize',queueFit,{passive:true});
-  window.addEventListener('orientationchange',queueFit,{passive:true});
-  window.addEventListener('pageshow',queueFit,{passive:true});
-  if(vv){vv.addEventListener('resize',queueFit,{passive:true});vv.addEventListener('scroll',queueFit,{passive:true});}
-  if(mobile.addEventListener)mobile.addEventListener('change',queueFit);
-})();
 </script></html>
