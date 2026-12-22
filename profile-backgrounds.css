@@ -15,3 +15,94 @@
 #shade{
   background:radial-gradient(ellipse 75% 55% at 50% 0%,#651818 0%,#401414 43%,#201719 78%,transparent 100%);
 }
+
+/* Upsell cards — Figma 28157:44509, 28157:44594, 28157:44667.
+   Appearance only: the existing offer markup, transitions, and ticker animation remain unchanged. */
+#promo[data-kind=base] #offer,
+#promo[data-kind=max] #offer{
+  background:
+    radial-gradient(ellipse 66% 85% at 51% 58%,#e4e9ea 0%,#e4e9ea 28%,#e4e9ea00 100%),
+    linear-gradient(118deg,#cfeefa 0%,#c9edfa 47%,#c4edf8 100%);
+}
+#promo[data-kind=only] #offer{
+  background:
+    radial-gradient(ellipse 68% 85% at 96% 98%,#e4eee7 0%,#e4eee700 100%),
+    radial-gradient(ellipse 72% 83% at 4% 1%,#e6edec 0%,#e6edec00 100%),
+    linear-gradient(145deg,#e8ebee 0%,#e2e2ed 43%,#d9d9e3 77%,#e8e9ed 100%);
+}
+#promo[data-kind=max] #offer:before{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2017%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23cbeef9%22%20transform%3D%22translate%2840%2017%29%20rotate%28180%29%22%20d%3D%22M35.14226%2017C29.30782%2015.84942%2016.39168%209.2627%2012.36155%200H29.48161C30.63039%208.62535%2035.14226%2017%2035.14226%2017Z%22%2F%3E%3C%2Fsvg%3E") center/100% 100% no-repeat}
+#promo:is([data-kind=base],[data-kind=max],[data-kind=only]) #offer{
+  color:#030306e0;
+  border-radius:6.4cqw;
+  width:89.333333cqw;
+  padding-top:3.2cqw;
+}
+#promo:is([data-kind=base],[data-kind=max],[data-kind=only]) #offerTitle{
+  font-size:4.2666667cqw;
+  line-height:6.4cqw;
+  font-weight:500;
+  letter-spacing:-.0213333cqw;
+  gap:.8cqw;
+}
+#promo:is([data-kind=base],[data-kind=max],[data-kind=only]) #offerTitle img{width:4.8cqw;height:4.8cqw;flex:none}
+#promo:is([data-kind=base],[data-kind=max],[data-kind=only]) #close{
+  top:1.0666667cqw;
+  right:1.0666667cqw;
+  width:9.0666667cqw;
+  height:9.0666667cqw;
+  display:grid;
+  place-items:center;
+  font-size:4.2666667cqw;
+  line-height:1;
+  font-weight:400;
+  color:#8599a5;
+}
+#promo[data-kind=only] #close{color:#9696a3}
+#promo:is([data-kind=base],[data-kind=max],[data-kind=only]) #ticker{top:13.333333cqw;left:0;right:0;width:100%;overflow:hidden}
+#promo:is([data-kind=base],[data-kind=max],[data-kind=only]) #ticker div{height:8cqw;align-items:flex-start}
+#promo:is([data-kind=base],[data-kind=max],[data-kind=only]) #ticker div+div{margin-top:1.6cqw}
+#promo:is([data-kind=base],[data-kind=max],[data-kind=only]) #ticker span{
+  flex:none;
+  height:8cqw;
+  padding:0 2.1333333cqw;
+  margin-right:1.0666667cqw;
+  gap:1.0666667cqw;
+  border-radius:10.6666667cqw;
+  background:#ffffffcc;
+  color:#030306e0;
+  font-size:3.4666667cqw;
+  line-height:4.8cqw;
+  font-weight:400;
+  letter-spacing:0;
+}
+#promo:is([data-kind=base],[data-kind=max],[data-kind=only]) #ticker .accent{
+  background:#87caee;
+  color:#fffffff0;
+  font-weight:500;
+  letter-spacing:.088cqw;
+}
+#promo[data-kind=only] #ticker span{background:#ffffffe6}
+#promo[data-kind=only] #ticker .accent{background:#a1b3ca}
+#promo[data-kind=max] #ticker div:first-child{height:8.5333333cqw}
+#promo[data-kind=max] #ticker div:first-child span:not(.accent),
+#promo[data-kind=base] #ticker div+div span,
+#promo[data-kind=only] #ticker div:first-child .accent{height:8.5333333cqw}
+#promo:is([data-kind=base],[data-kind=max],[data-kind=only]) #ticker svg{width:4.2666667cqw;height:4.2666667cqw;flex:none}
+#promo[data-kind=base] #ticker div+div svg,
+#promo[data-kind=only] #ticker div:first-child svg{width:5.3333333cqw;height:5.3333333cqw}
+#promo[data-kind=max] #ticker div+div svg{width:5.0666667cqw;height:4.8cqw}
+#promo[data-kind=max] #ticker .accent svg,
+#promo[data-kind=base] #ticker div:first-child .accent svg{fill:currentColor;stroke:none}
+#promo:is([data-kind=base],[data-kind=max],[data-kind=only]) #more{
+  left:2.1333333cqw;
+  right:2.1333333cqw;
+  bottom:2.1333333cqw;
+  height:10.1333333cqw;
+  border-radius:6.4cqw;
+  background:#ffffffb3;
+  color:#030306e0;
+  font-size:3.7333333cqw;
+  font-weight:500;
+  line-height:4.8cqw;
+  letter-spacing:.072cqw;
+}
