@@ -73,12 +73,12 @@
   screen.innerHTML = '<div class="privilegesHeader"><span class="privilegesGrabber" aria-hidden="true"></span>' +
     '<button type="button" id="privilegesBack" aria-label="Назад в профиль">' + img('b0291718622a798f.svg') + '</button>' +
     '<h1 id="privilegesTitle" class="privilegesTitle">Ваши привилегии</h1></div>' +
-    '<div class="privilegesScroll"><div class="privilegesCards" aria-label="Предложения кэшбэка">' + cards + '</div>' +
+    '<div class="privilegesElasticViewport"><div class="privilegesScroll"><div class="privilegesCards" aria-label="Предложения кэшбэка">' + cards + '</div>' +
     '<div class="privilegesFilters" role="group" aria-label="Фильтр привилегий">' +
     '<button type="button" data-filter="all" aria-pressed="true">Все</button>' +
     '<button type="button" data-filter="alfa" aria-pressed="false">Альфа-Выгода</button>' +
     '<button type="button" data-filter="salary" aria-pressed="false">Зарплата</button></div>' +
-    '<div class="privilegesGroups">' + groups + '</div></div><div class="privilegesBottom" aria-hidden="true"></div>';
+    '<div class="privilegesGroups">' + groups + '</div></div></div><div class="privilegesBottom" aria-hidden="true"></div>';
   app.append(screen);
   const scroll = screen.querySelector('.privilegesScroll');
   const back = screen.querySelector('#privilegesBack');
@@ -89,7 +89,217 @@
   let returnFocus = null;
   const feedback = () => { if (typeof haptic === 'function') haptic(); };
 
+  // Keep the native momentum scrolling in the middle of the list. Only
+  // handle outward gestures at the two boundaries; the clipping viewport
+  // stays still while the scroll surface stretches and springs back.
+  function installElasticScroll(surface) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const cardRail = surface.querySelector('.privilegesCards');
+    let raw = 0, offset = 0, velocity = 0, lastPull = 0;
+    let frame = 0, wheelTimer = 0, touch = null, mouse = null;
+    let suppressClickUntil = 0;
+    let momentumUntil = 0, nativeTop = 0, nativeTime = 0, nativeVelocity = 0;
+    const limit = () => Math.min(92, surface.clientWidth * .22);
+    const resistance = value => {
+      const max = limit();
+      return max ? Math.sign(value) * max * (1 - 1 / (1 + Math.abs(value) * .58 / max)) : 0;
+    };
+    const rawFromOffset = value => {
+      const max = limit();
+      if (!max || !value) return 0;
+      return Math.sign(value) * max * (1 / (1 - Math.min(.95, Math.abs(value) / max)) - 1) / .58;
+    };
+    function paint(value) {
+      offset = Math.abs(value) < .1 ? 0 : value;
+      if (!offset) {
+        surface.classList.remove('isElastic');
+        surface.style.removeProperty('--elastic-shift');
+        surface.style.removeProperty('--elastic-pin-offset');
+        return;
+      }
+      // When the filters are pinned, compensate for upward displacement
+      // at the bottom so they never slip underneath the fixed heading.
+      const pinned = surface.scrollTop >= cardRail.offsetHeight + surface.clientWidth * 12 / 375 - 1;
+      surface.style.setProperty('--elastic-shift', offset.toFixed(2) + 'px');
+      surface.style.setProperty('--elastic-pin-offset', (pinned && offset < 0 ? -offset : 0).toFixed(2) + 'px');
+      surface.classList.add('isElastic');
+    }
+    function stopMotion() {
+      cancelAnimationFrame(frame); frame = 0;
+      clearTimeout(wheelTimer); wheelTimer = 0;
+    }
+    function reset() {
+      stopMotion();
+      raw = velocity = lastPull = 0; touch = mouse = null;
+      momentumUntil = nativeVelocity = nativeTime = 0;
+      suppressClickUntil = 0;
+      surface.classList.remove('isElasticDragging');
+      paint(0);
+    }
+    function takeOver() {
+      stopMotion();
+      raw = rawFromOffset(offset);
+      velocity = 0; lastPull = 0;
+    }
+    function isOutward(delta) {
+      const max = Math.max(0, surface.scrollHeight - surface.clientHeight);
+      const y = surface.scrollTop;
+      // If an older browser provides its own native rubber band, don't
+      // compound it with a second elastic displacement.
+      if (y < -1.5 || y > max + 1.5) return false;
+      return (delta > 0 && y <= 1) || (delta < 0 && y >= max - 1);
+    }
+    function pull(delta, now) {
+      if (reducedMotion.matches || screen.hidden || !delta) return false;
+      if (!raw && !isOutward(delta)) return false;
+      let next = raw + delta;
+      if (raw && Math.sign(next) !== Math.sign(raw)) next = 0;
+      const cap = limit() * 6;
+      raw = Math.max(-cap, Math.min(cap, next));
+      const shifted = resistance(raw);
+      const dt = lastPull ? Math.max(12, Math.min(60, now - lastPull)) : 16;
+      const instantaneous = (shifted - offset) * 1000 / dt;
+      velocity = Math.max(-500, Math.min(500, velocity * .55 + instantaneous * .45));
+      lastPull = now;
+      paint(shifted);
+      return true;
+    }
+    function springBack() {
+      stopMotion();
+      raw = 0;
+      surface.classList.remove('isElasticDragging');
+      if (reducedMotion.matches || screen.hidden || Math.abs(offset) < .25) {
+        velocity = 0; paint(0); return;
+      }
+      let x = offset;
+      let v = performance.now() - lastPull < 85 ? velocity : 0;
+      let last = performance.now();
+      const direction = Math.sign(x);
+      const spring = now => {
+        let remaining = Math.min(.04, Math.max(.001, (now - last) / 1000));
+        last = now;
+        // Damped spring, subdivided to remain stable during dropped frames.
+        while (remaining > 0) {
+          const dt = Math.min(.008, remaining);
+          v += (-220 * x - 26 * v) * dt;
+          x += v * dt;
+          remaining -= dt;
+        }
+        if (Math.sign(x) !== direction || (Math.abs(x) < .25 && Math.abs(v) < 10) || screen.hidden) {
+          frame = 0; velocity = 0; paint(0); return;
+        }
+        paint(x); frame = requestAnimationFrame(spring);
+      };
+      frame = requestAnimationFrame(spring);
+    }
+    function begin(id, x, y) {
+      takeOver();
+      momentumUntil = 0;
+      nativeTop = surface.scrollTop; nativeTime = performance.now(); nativeVelocity = 0;
+      return {id, x, y, lastY:y, axis:null, pulled:false};
+    }
+    function move(gesture, x, y, event) {
+      const dy = y - gesture.lastY;
+      gesture.lastY = y;
+      if (!gesture.axis) {
+        const dx = x - gesture.x, totalY = y - gesture.y;
+        if (Math.max(Math.abs(dx), Math.abs(totalY)) < 5) return false;
+        gesture.axis = Math.abs(totalY) > Math.abs(dx) ? 'y' : 'x';
+      }
+      if (gesture.axis !== 'y' || !pull(dy, performance.now())) return false;
+      gesture.pulled = true;
+      if (event.cancelable) event.preventDefault();
+      surface.classList.add('isElasticDragging');
+      return true;
+    }
+    function finish(gesture) {
+      if (gesture?.pulled) suppressClickUntil = performance.now() + 320;
+      springBack();
+    }
+    surface.addEventListener('touchstart', event => {
+      if (reducedMotion.matches) return;
+      if (event.touches.length !== 1) { touch = null; springBack(); return; }
+      const finger = event.touches[0];
+      touch = begin(finger.identifier, finger.clientX, finger.clientY);
+    }, {passive:true});
+    surface.addEventListener('touchmove', event => {
+      if (!touch || event.touches.length !== 1) return;
+      const finger = Array.from(event.touches).find(item => item.identifier === touch.id);
+      if (finger) move(touch, finger.clientX, finger.clientY, event);
+    }, {passive:false});
+    surface.addEventListener('touchend', event => {
+      if (!touch || Array.from(event.touches).some(item => item.identifier === touch.id)) return;
+      const gesture = touch; touch = null; finish(gesture);
+      if (!gesture.pulled && gesture.axis === 'y' && performance.now() - nativeTime < 130) {
+        momentumUntil = performance.now() + 1800;
+      }
+    }, {passive:true});
+
+    // A native touch fling can reach an edge after the finger is released.
+    // Translate the remaining measured momentum into a short spring impulse
+    // instead of stopping the surface abruptly at that edge.
+    surface.addEventListener('scroll', () => {
+      if (reducedMotion.matches || screen.hidden || (!touch && !momentumUntil)) return;
+      const now = performance.now(), y = surface.scrollTop;
+      const delta = y - nativeTop, elapsed = now - nativeTime;
+      if (elapsed > 0) nativeVelocity = nativeVelocity * .4 + Math.max(-6000,Math.min(6000,delta * 1000 / Math.max(8,elapsed))) * .6;
+      nativeTop = y; nativeTime = now;
+      if (momentumUntil && now > momentumUntil) momentumUntil = 0;
+      if (touch || !momentumUntil || raw || frame || Math.abs(nativeVelocity) < 220 || !delta || !isOutward(-delta)) return;
+      momentumUntil = 0;
+      const direction = -Math.sign(delta);
+      paint(direction * .5);
+      velocity = direction * Math.min(780, Math.abs(nativeVelocity) * .45);
+      lastPull = now;
+      springBack();
+    }, {passive:true});
+    surface.addEventListener('touchcancel', () => {
+      if (!touch) return;
+      const gesture = touch; touch = null; finish(gesture);
+    }, {passive:true});
+
+    // Desktop preview: allow a mouse drag at the boundary, and trackpad
+    // wheel momentum to use the same resistance and rebound.
+    surface.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'mouse' || event.button !== 0 || reducedMotion.matches) return;
+      mouse = begin(event.pointerId, event.clientX, event.clientY);
+    });
+    surface.addEventListener('pointermove', event => {
+      if (!mouse || event.pointerId !== mouse.id || !event.buttons) return;
+      if (move(mouse, event.clientX, event.clientY, event) && !surface.hasPointerCapture(event.pointerId)) {
+        surface.setPointerCapture(event.pointerId);
+      }
+    });
+    const endMouse = event => {
+      if (!mouse || event.pointerId !== mouse.id) return;
+      const gesture = mouse; mouse = null; finish(gesture);
+    };
+    window.addEventListener('pointerup', endMouse);
+    window.addEventListener('pointercancel', endMouse);
+    surface.addEventListener('lostpointercapture', endMouse);
+    surface.addEventListener('wheel', event => {
+      if (reducedMotion.matches || event.ctrlKey || touch || mouse || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      momentumUntil = 0;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? surface.clientHeight : 1;
+      const delta = -event.deltaY * unit;
+      if (!raw && !isOutward(delta)) return;
+      if (frame) takeOver();
+      if (!pull(delta, performance.now())) return;
+      if (event.cancelable) event.preventDefault();
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(springBack, 90);
+    }, {passive:false});
+    surface.addEventListener('click', event => {
+      if (performance.now() < suppressClickUntil && event.detail) {
+        event.preventDefault(); event.stopImmediatePropagation();
+      }
+    }, true);
+    return reset;
+  }
+  const resetElasticScroll = installElasticScroll(scroll);
+
   function filterPrivileges(filter, withFeedback = false) {
+    resetElasticScroll();
     if (withFeedback && filter !== activeFilter) feedback();
     activeFilter = filter;
     filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === filter)));
@@ -118,6 +328,7 @@
   }
   function closePrivileges() {
     if (screen.hidden) return;
+    resetElasticScroll();
     const focusTarget = returnFocus;
     screen.hidden = true;
     screen.classList.remove('entering');
